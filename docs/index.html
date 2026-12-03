@@ -246,7 +246,7 @@ function setCur(i) {
   $('#prog').style.width = `${((i + 1) / N) * 100}%`;
   $('#ttl').textContent = META.titles[i] || '';
   $('#notesText').textContent = META.notes[i] || 'No speaker notes for this slide.';
-  try { history.replaceState(null, '', '#slide-' + (i + 1)); } catch (e) {}
+  try { history.replaceState(null, '', (location.protocol === 'https:' && /github\.io$/.test(location.hostname) ? '#' : '#slide-') + (i + 1)); } catch (e) {}
 }
 const visObs = new IntersectionObserver(es => {
   for (const e of es) if (e.isIntersecting && e.intersectionRatio >= 0.55) setCur(frames.indexOf(e.target));
@@ -254,7 +254,7 @@ const visObs = new IntersectionObserver(es => {
 frames.forEach(f => visObs.observe(f));
 
 function fromHash() {
-  const m = /^#slide-(\d+)$/.exec(location.hash || '');
+  const m = /^#(?:slide-)?(\d+)$/.exec(location.hash || '');
   return m ? Math.max(0, Math.min(N - 1, +m[1] - 1)) : 0;
 }
 window.addEventListener('hashchange', () => { const i = fromHash(); if (i !== cur) go(i); });
